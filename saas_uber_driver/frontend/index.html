@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Création Compte Uber Driver</title>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; }
+        form { display: grid; gap: 10px; }
+        input, button { padding: 8px; }
+        #message { color: green; margin: 10px 0; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Créer un compte Uber Driver</h1>
+    <form id="compteForm">
+        <input type="text" id="nom" placeholder="Nom et prénom" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="tel" id="telephone" placeholder="Téléphone" required>
+        <input type="file" id="documents" multiple accept="image/*,.pdf" required>
+        <button type="submit">Créer le compte</button>
+    </form>
+    <div id="message"></div>
+    <div id="error" class="error"></div>
+
+    <script>
+        document.getElementById("compteForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const nom = document.getElementById("nom").value;
+            const email = document.getElementById("email").value;
+            const telephone = document.getElementById("telephone").value;
+            const documents = document.getElementById("documents").files;
+
+            const formData = new FormData();
+            formData.append("nom", nom);
+            formData.append("email", email);
+            formData.append("telephone", telephone);
+            for (const file of documents) {
+                formData.append("documents", file);
+            }
+
+            try {
+                const response = await fetch("http://localhost:8000/comptes/", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById("message").textContent = `Compte créé pour ${data.nom} ! Statut : ${data.statut}`;
+                    document.getElementById("compteForm").reset();
+                } else {
+                    document.getElementById("error").textContent = data.detail || "Erreur inconnue";
+                }
+            } catch (error) {
+                document.getElementById("error").textContent = "Erreur réseau : " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

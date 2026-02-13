@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-dotenv
+requests
+python-multipart
+cryptography
+email-validator
+pytest
+httpx
+selenium

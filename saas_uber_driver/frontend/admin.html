@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .actif { color: green; }
+        .en_attente { color: orange; }
+        .bloque { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Admin - Comptes Uber Driver</h1>
+    <div hx-get="http://localhost:8000/comptes/" hx-trigger="load, every 5s">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="comptes-list">
+                <!-- Les comptes seront affichés ici -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('htmx:afterSwap', function(evt) {
+            if (evt.detail.target.id === "comptes-list") {
+                const comptes = JSON.parse(evt.detail.xhr.response);
+                let html = "";
+                comptes.forEach(compte => {
+                    let statutClass = "";
+                    if (compte.statut === "actif") statutClass = "actif";
+                    else if (compte.statut === "en_attente") statutClass = "en_attente";
+                    else statutClass = "bloque";
+
+                    html += `
+                        <tr>
+                            <td>${compte.id}</td>
+                            <td>${compte.nom}</td>
+                            <td>${compte.email}</td>
+                            <td>${compte.telephone}</td>
+                            <td class="${statutClass}">${compte.statut}</td>
+                            <td>
+                                <button onclick="reessayer(${compte.id})">Réessayer</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                document.getElementById("comptes-list").innerHTML = html;
+            }
+        });
+
+        function reessayer(compteId) {
+            fetch(`http://localhost:8000/comptes/${compteId}/reessayer`, {
+                method: "POST"
+            }).then(response => response.json())
+              .then(data => alert(data.message))
+              .catch(error => alert("Erreur : " + error.message));
+        }
+    </script>
+</body>
+</html>
