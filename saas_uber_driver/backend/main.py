@@ -6,6 +6,7 @@ from typing import List, Optional
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Depends, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.responses import JSONResponse
 from cryptography.fernet import Fernet
@@ -40,6 +41,15 @@ if ENCRYPTION_KEY:
 
 # App
 app = FastAPI(title='SaaS Uber Driver - MVP')
+
+# CORS simple pour développement / déploiement rapide (ajuster en production)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 security = HTTPBasic()
 
